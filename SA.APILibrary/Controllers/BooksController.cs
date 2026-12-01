@@ -16,52 +16,54 @@ namespace SA.APILibrary.Controllers
     {
         private readonly ApplicationDbContext _context;
         private readonly IMapper _mapper;
-        private readonly ITimeLimitedDataProtector protectorLimitByTime;
+        //private readonly ITimeLimitedDataProtector protectorLimitByTime;
 
-        public BooksController(ApplicationDbContext context, IMapper mapper,
-            IDataProtectionProvider dataProtectionProvider)
+        //public BooksController(ApplicationDbContext context, IMapper mapper,
+        //    IDataProtectionProvider dataProtectionProvider)
+        public BooksController(ApplicationDbContext context, IMapper mapper)
         {
             _context = context;
             _mapper = mapper;
-            protectorLimitByTime = dataProtectionProvider.CreateProtector("SA.APILibrary.BooksController").ToTimeLimitedDataProtector();
+            //protectorLimitByTime = dataProtectionProvider.CreateProtector("SA.APILibrary.BooksController").ToTimeLimitedDataProtector();
         }
 
-        [HttpGet("list/get-token")]
-        public async Task<IActionResult> GetTokenList()
-        {
-            var text = Guid.NewGuid().ToString();
-            var token = protectorLimitByTime.Protect(text, lifetime: TimeSpan.FromSeconds(30));
-            //var ulr = Url.RouteUrl("GetBook", new { id = 1, token = token }, Request.Scheme, Request.Host.ToString());
-            var ulr = Url.RouteUrl("GetListBooksUsingToken", new { token }, "https");
-            //return Ok(new { Token = token });
-            return Ok(new { ulr });
-        }
+        //[HttpGet("list/get-token")]
+        //public async Task<IActionResult> GetTokenList()
+        //{
+        //    var text = Guid.NewGuid().ToString();
+        //    var token = protectorLimitByTime.Protect(text, lifetime: TimeSpan.FromSeconds(30));
+        //    //var ulr = Url.RouteUrl("GetBook", new { id = 1, token = token }, Request.Scheme, Request.Host.ToString());
+        //    var ulr = Url.RouteUrl("GetListBooksUsingToken", new { token }, "https");
+        //    //return Ok(new { Token = token });
+        //    return Ok(new { ulr });
+        //}
 
-        [HttpGet("list/{token}", Name = "GetListBooksUsingToken")]
-        [AllowAnonymous]
-        public async Task<ActionResult> GetListBooksUsingToken(string token)
-        {
-            //El método Get() está protegido. Este GetListBooksUsingToken está protegido por un token que expira en 30 segundos. Si el token no es válido o ha expirado, se lanzará una excepción y se devolverá un error 400.
-            // Sirve para darle acceso a alguien que no es admin a ver la lista de libros, pero solo por un tiempo limitado.
-            try
-            {
-                protectorLimitByTime.Unprotect(token);
-            }
-            catch  
-            {
-                 ModelState.AddModelError(nameof(token), "Invalid or expired token");
-                return ValidationProblem();
-            }
-            
-            var books = await _context.Books
-                .Include(x => x.Authors)
-                .ToListAsync();
-            var booksDto = _mapper.Map<IEnumerable<BookDTO>>(books);
-            return Ok(booksDto);
-        }
+        //[HttpGet("list/{token}", Name = "GetListBooksUsingToken")]
+        //[AllowAnonymous]
+        //public async Task<ActionResult> GetListBooksUsingToken(string token)
+        //{
+        //    //El método Get() está protegido. Este GetListBooksUsingToken está protegido por un token que expira en 30 segundos. Si el token no es válido o ha expirado, se lanzará una excepción y se devolverá un error 400.
+        //    // Sirve para darle acceso a alguien que no es admin a ver la lista de libros, pero solo por un tiempo limitado.
+        //    try
+        //    {
+        //        protectorLimitByTime.Unprotect(token);
+        //    }
+        //    catch
+        //    {
+        //        ModelState.AddModelError(nameof(token), "Invalid or expired token");
+        //        return ValidationProblem();
+        //    }
+
+        //    var books = await _context.Books
+        //        .Include(x => x.Authors)
+        //        .ToListAsync();
+        //    var booksDto = _mapper.Map<IEnumerable<BookDTO>>(books);
+        //    return Ok(booksDto);
+        //}
 
         [HttpGet]
         [HttpGet("/authors")] //esto reempleazaria api/authors, pero no es recomendable, ya que se deberia de crear un nuevo controlador para authors y quedaria /api/authors
+        [AllowAnonymous]
         public async Task<IEnumerable<BookDTO>> Get()
         {
             var books = await _context.Books
@@ -72,6 +74,7 @@ namespace SA.APILibrary.Controllers
         }
 
         [HttpGet("{id:int}", Name = "GetBook")] //api/autors/id?includeBooks=true
+        [AllowAnonymous]
         public async Task<ActionResult<BookWithAuthorsDTO>> Get(int id)
         //public async Task<ActionResult<Book>> Get([FromRoute] int id, [FromQuery] bool includeBooks = false, [FromHeader] string? authorization)
         {

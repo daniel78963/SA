@@ -33,6 +33,7 @@ namespace SA.APILibrary.Controllers
         //}
 
         [HttpGet]
+        [AllowAnonymous]
         public async Task<ActionResult<List<CommentDTO>>> Get(int bookId)
         {
             var book = await context.Books.AnyAsync(b => b.Id == bookId);
@@ -52,6 +53,7 @@ namespace SA.APILibrary.Controllers
         }
 
         [HttpGet("{id}", Name = "GetComment")]
+        [AllowAnonymous]
         public async Task<ActionResult<CommentDTO>> GetComment(Guid commentId)
         {
             var comment = await context.Comments

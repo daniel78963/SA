@@ -54,6 +54,7 @@ namespace SA.APILibrary.Controllers
         }
 
         [HttpGet("{id:int}", Name = "GetAuthor")]
+        [AllowAnonymous]
         public async Task<ActionResult<AuthorWithBooksDTO>> Get(int Id)
         {
             var author = await context.Authors
@@ -70,6 +71,7 @@ namespace SA.APILibrary.Controllers
         }
 
         [HttpGet("api/authors")]
+        [AllowAnonymous]
         public IActionResult GetAuthors()
         {
             // Logic to retrieve authors from the database or any data source

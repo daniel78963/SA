@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using SA.APILibrary.Data;
 using SA.APILibrary.DTOs;
 using SA.APILibrary.Entities;
+using System.ComponentModel;
 
 namespace SA.APILibrary.Controllers
 {
@@ -55,7 +56,11 @@ namespace SA.APILibrary.Controllers
 
         [HttpGet("{id:int}", Name = "GetAuthor")]
         [AllowAnonymous]
-        public async Task<ActionResult<AuthorWithBooksDTO>> Get(int Id)
+        [EndpointSummary("Gets an author by their ID")]
+        [EndpointDescription("Retrieves the details of an author by their unique identifier.")]
+        [ProducesResponseType<AuthorWithBooksDTO>(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<ActionResult<AuthorWithBooksDTO>> Get([Description("The unique identifier of the author")]int Id)
         {
             var author = await context.Authors
                 .Include(x => x.Books)
